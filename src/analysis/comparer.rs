@@ -109,8 +109,8 @@ impl Comparer {
         }
 
         let mut result = self.layers[start].tree.clone();
-        for i in (start + 1)..=stop {
-            result = result.stack(&self.layers[i].tree);
+        for layer in &self.layers[start + 1..=stop] {
+            result = result.stack(&layer.tree);
         }
         result
     }
