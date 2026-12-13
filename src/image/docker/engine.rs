@@ -2,7 +2,9 @@ use std::io::Cursor;
 
 use anyhow::{bail, Context, Result};
 use async_trait::async_trait;
-use bollard::query_parameters::CreateImageOptionsBuilder;
+use bollard::query_parameters::{
+    CreateImageOptionsBuilder, ExportImageOptions, InspectImageOptions,
+};
 use bollard::Docker;
 use futures::stream::StreamExt;
 
@@ -44,7 +46,11 @@ impl DockerEngineResolver {
         &self,
         image_name: &str,
     ) -> Result<Option<bollard::models::ImageInspect>> {
-        match self.client.inspect_image(image_name).await {
+        match self
+            .client
+            .inspect_image(image_name, None::<InspectImageOptions>)
+            .await
+        {
             Ok(inspect) => Ok(Some(inspect)),
             Err(bollard::errors::Error::DockerResponseServerError {
                 status_code: 404, ..
@@ -93,7 +99,9 @@ impl DockerEngineResolver {
         progress: Option<&ProgressSender>,
         total_size: Option<u64>,
     ) -> Result<Vec<u8>> {
-        let mut stream = self.client.export_image(image_name);
+        let mut stream = self
+            .client
+            .export_image(image_name, None::<ExportImageOptions>);
 
         let mut output = Vec::new();
         let mut chunk_count = 0;
